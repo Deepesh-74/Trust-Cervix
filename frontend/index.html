@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CerviScreen AI - Explainable Cervical Cancer Screening</title>
+  <meta name="description" content="Explainable AI decision support for cervical cytology screening: classification, Grad-CAM visual explanation, guideline retrieval and interpretation." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">CerviScreen AI</span>
+          <span class="brand-sub">Cervical Cancer Screening Extensible AI System</span>
+        </div>
+      </div>
+      <span id="modeBadge" class="badge badge-neutral" title="Model status">Connecting...</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <h1>Explainable cervical cytology screening</h1>
+      <p>
+        Upload a cervical cytology image to get a model classification, a Grad-CAM visual
+        explanation, retrieved clinical guidance and an AI-written interpretation. Every output is
+        decision support and must be reviewed by a qualified professional.
+      </p>
+    </section>
+
+    <div class="layout">
+      <section class="panel upload-panel" aria-labelledby="uploadTitle">
+        <h2 id="uploadTitle"><span class="step">1</span> Upload cytology image</h2>
+
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a cytology image file">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4" />
+            <path d="M7 9l5-5 5 5" />
+            <path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
+          </svg>
+          <strong>Drag &amp; drop an image here</strong>
+          <span>or tap to browse - PNG or JPEG, up to 10 MB</span>
+        </div>
+        <input id="filePicker" type="file" accept="image/png,image/jpeg" class="sr-only" tabindex="-1" aria-label="Choose a cytology image file" />
+
+        <div class="path-row">
+          <label for="fileInput" class="sr-only">Path of an image on this computer</label>
+          <input id="fileInput" type="text" class="path-input" placeholder="Or type an image path, e.g. test_cell0.png" autocomplete="off" spellcheck="false" />
+          <button id="pathBtn" type="button" class="btn btn-ghost btn-small">Use path</button>
+        </div>
+        <p class="path-hint">Paths work for images on this computer (local preview only).</p>
+
+        <div id="previewBox" class="preview-box" hidden>
+          <img id="previewImg" alt="Uploaded cytology image preview" />
+          <div class="file-meta">
+            <div>
+              <strong id="fileName"></strong>
+              <span id="fileSize"></span>
+            </div>
+            <button id="removeBtn" type="button" class="btn btn-ghost btn-small" aria-label="Remove selected image">Remove</button>
+          </div>
+        </div>
+
+        <p id="uploadError" class="error-box" role="alert" hidden></p>
+
+        <button id="analyzeBtn" type="button" class="btn btn-primary btn-block" disabled>
+          <span class="btn-label">Analyze image</span>
+        </button>
+
+        <p class="privacy-note">
+          Images are sent to the analysis API for processing and are not stored. Allowed: PNG, JPEG.
+        </p>
+      </section>
+
+      <section class="results-panel" aria-labelledby="resultsTitle">
+        <h2 id="resultsTitle" class="sr-only">Analysis results</h2>
+
+        <div id="resultsEmpty" class="panel empty-state">
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+            <path d="M8 11h6" />
+          </svg>
+          <h3>Results will appear here</h3>
+          <p>Select an image on the left and tap <strong>Analyze image</strong> to see the prediction, Grad-CAM explanation and clinical context.</p>
+        </div>
+
+        <div id="resultsLoading" class="panel loading-state" hidden aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <strong>Analyzing image...</strong>
+            <p>Running EfficientNetB0 classification, Grad-CAM explanation and guideline retrieval.</p>
+          </div>
+        </div>
+
+        <div id="resultsContent" class="results-content" hidden>
+          <div class="result-head">
+            <div class="result-head-left">
+              <h2>Analysis result</h2>
+              <p id="resultMeta" class="result-meta"></p>
+            </div>
+            <span id="resultMode" class="badge badge-neutral"></span>
+          </div>
+
+          <article class="panel card prediction-card">
+            <div class="card-title-row">
+              <h3>Prediction</h3>
+              <span class="hint">Model confidence</span>
+            </div>
+            <div class="prediction-main">
+              <div>
+                <p class="label-caption">Predicted class</p>
+                <p id="predLabel" class="pred-label"></p>
+              </div>
+              <p id="predConfidence" class="pred-confidence"></p>
+            </div>
+            <div class="confidence-track" role="img" aria-label="Confidence bar">
+              <div id="predConfidenceBar" class="confidence-fill"></div>
+            </div>
+            <div class="prob-list-wrap">
+              <p class="label-caption">Class probabilities</p>
+              <ul id="probList" class="prob-list"></ul>
+            </div>
+          </article>
+
+          <div class="cards-grid">
+            <article class="panel card gradcam-card">
+              <div class="card-title-row">
+                <h3>Grad-CAM explanation</h3>
+                <span class="hint">Where the model looked</span>
+              </div>
+              <div class="gradcam-frame">
+                <img id="gradcamImg" alt="Grad-CAM heatmap overlaid on the uploaded image" hidden />
+                <p id="gradcamMissing" class="muted" hidden>Grad-CAM explanation is not available for this result.</p>
+              </div>
+              <p id="gradcamNote" class="gradcam-note"></p>
+            </article>
+
+            <article class="panel card interpretation-card">
+              <div class="card-title-row">
+                <h3>AI interpretation</h3>
+                <span id="interpretationBy" class="hint"></span>
+              </div>
+              <div id="interpretationText" class="interpretation-text" tabindex="0"></div>
+            </article>
+          </div>
+
+          <article class="panel card retrieval-card">
+            <div class="card-title-row">
+              <h3>Retrieved guideline context</h3>
+              <span class="hint">Paraphrased summaries - verify against current local guidance</span>
+            </div>
+            <ol id="retrievalList" class="retrieval-list"></ol>
+          </article>
+
+          <div class="result-actions">
+            <button id="downloadPdfBtn" type="button" class="btn btn-primary">Download PDF report</button>
+            <button id="resetBtn" type="button" class="btn btn-ghost">Analyze another image</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Research and educational decision-support prototype only. Not a medical device. Every
+      model output requires review by a qualified clinician.
+    </p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "cervical-screening-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dev launcher for the FastAPI backend, which also serves the frontend at /app.",
+  "scripts": {
+    "dev": "bash -c 'if [ ! -x .venv/bin/uvicorn ]; then python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt; fi; exec .venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-3000}'",
+    "start": "bash -c 'exec .venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-3000}'"
+  }
+}

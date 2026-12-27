@@ -1,0 +1,15 @@
+# Web API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+# Imaging & scientific stack
+numpy>=1.26,<2.2
+pillow>=10.0
+opencv-python-headless>=4.9
+scikit-learn>=1.4
+faiss-cpu>=1.8
+tensorflow-cpu>=2.16
+
+# Optional: real LLM / embedding calls (offline mock fallback is built in)
+openai>=1.30

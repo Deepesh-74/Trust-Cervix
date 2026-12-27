@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+
+# Local dataset (never commit patient data)
+data/images/
+data/labels.csv
+
+# Trained model artefacts
+models/*.h5
+models/*.json
+!models/.gitkeep
